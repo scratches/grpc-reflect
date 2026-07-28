@@ -86,6 +86,10 @@
 			<plugin>
 				<groupId>io.github.ascopes</groupId>
 				<artifactId>protobuf-maven-plugin</artifactId>
+				<configuration>
+					<outputDescriptorFile>target/hello.pb</outputDescriptorFile>
+					<outputDescriptorIncludeImports>true</outputDescriptorIncludeImports>
+				</configuration>
 			</plugin>
 		</plugins>
 	</build>

@@ -85,22 +85,57 @@ public class GrpcServerService extends SimpleGrpc.SimpleImplBase {
 		};
 	}
 
-	@PostMapping(path = "Simple/SayHello", produces = "application/json")
+	@PostMapping(path = "Simple/SayHello", produces = {"application/grpc"}, consumes = {"application/grpc"})
 	public HelloReply sayHello(@RequestBody HelloRequest req) {
 		SingleValueObserver<HelloReply> observer = new SingleValueObserver<>();
 		sayHello(req, observer);
 		return observer.getValue();
 	}
 
-	@PostMapping(path = "Simple/StreamHello", produces = "application/x-ndjson")
+	@PostMapping(path = "Simple/SayHello", produces = {"application/grpc-web"}, consumes = {"application/grpc-web"})
+	public HelloReply sayHelloWeb(@RequestBody HelloRequest req) {
+		SingleValueObserver<HelloReply> observer = new SingleValueObserver<>();
+		sayHello(req, observer);
+		return observer.getValue();
+	}
+
+	@PostMapping(path = "Simple/SayHello", produces = {"application/grpc-web+json"}, consumes = {"application/grpc-web+json"})
+	public HelloReply sayHelloWebJson(@RequestBody HelloRequest req) {
+		SingleValueObserver<HelloReply> observer = new SingleValueObserver<>();
+		sayHello(req, observer);
+		return observer.getValue();
+	}
+
+	@PostMapping(path = "Simple/SayHello", produces = {"application/json"}, consumes = "application/json")
+	public HelloReply sayHelloJson(@RequestBody HelloRequest req) {
+		SingleValueObserver<HelloReply> observer = new SingleValueObserver<>();
+		sayHello(req, observer);
+		return observer.getValue();
+	}
+
+	@PostMapping(path = "Simple/StreamHello", produces = "application/grpc", consumes = "application/grpc")
 	public Flux<HelloReply> stream(@RequestBody HelloRequest req) {
 		MultiValueObserver<HelloReply> observer = new MultiValueObserver<>();
 		streamHello(req, observer);
 		return observer.getValue();
 	}
 
-	@PostMapping(path = "Simple/ParallelHello", produces = "application/x-ndjson")
+	@PostMapping(path = "Simple/StreamHello", produces = "application/x-ndjson", consumes = "application/json")
+	public Flux<HelloReply> streamJson(@RequestBody HelloRequest req) {
+		MultiValueObserver<HelloReply> observer = new MultiValueObserver<>();
+		streamHello(req, observer);
+		return observer.getValue();
+	}
+
+	@PostMapping(path = "Simple/ParallelHello", produces = "application/grpc", consumes = "application/grpc")
 	public Flux<HelloReply> parallel(@RequestBody Flux<HelloRequest> req) {
+		BidiValueObserver<HelloRequest, HelloReply> observer = new BidiValueObserver<>();
+		StreamObserver<HelloRequest> result = parallelHello(observer);
+		return observer.getValue(req, result);
+	}
+
+	@PostMapping(path = "Simple/ParallelHello", produces = "application/x-ndjson", consumes = "application/json")
+	public Flux<HelloReply> parallelJson(@RequestBody Flux<HelloRequest> req) {
 		BidiValueObserver<HelloRequest, HelloReply> observer = new BidiValueObserver<>();
 		StreamObserver<HelloRequest> result = parallelHello(observer);
 		return observer.getValue(req, result);
