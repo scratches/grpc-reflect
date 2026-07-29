@@ -13,12 +13,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.springframework.grpc.webflux;
+package org.springframework.grpc.web.reactive;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.core.ResolvableType;
 import org.springframework.core.io.buffer.DefaultDataBufferFactory;
 import org.springframework.grpc.sample.proto.HelloReply;
+import org.springframework.grpc.web.reactive.GrpcEncoder;
 import org.springframework.util.MimeType;
 
 public class GrpcEncoderTests {

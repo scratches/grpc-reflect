@@ -13,34 +13,35 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.springframework.grpc.util;
+package org.springframework.grpc.web.util;
 
 import io.grpc.stub.StreamObserver;
-import reactor.core.publisher.Flux;
-import reactor.core.publisher.Sinks;
 
-public final class BidiValueObserver<S, T> implements StreamObserver<T> {
-	private Sinks.Many<T> sink = Sinks.many().unicast().onBackpressureBuffer();
+public final class SingleValueObserver<T> implements StreamObserver<T> {
+	private T value;
+	private Throwable exception;
 
 	@Override
 	public void onNext(T value) {
-		this.sink.tryEmitNext(value);
+		this.value = value;
 	}
 
 	@Override
 	public void onError(Throwable t) {
-		this.sink.tryEmitError(t);
+		this.exception = t;
 	}
 
 	@Override
 	public void onCompleted() {
-		this.sink.tryEmitComplete();
+		if (this.exception != null) {
+			throw new RuntimeException(this.exception);
+		}
+		if (this.value == null) {
+			throw new IllegalStateException("No value received");
+		}
 	}
 
-	public Flux<T> getValue(Flux<S> source, StreamObserver<S> result) {
-		return source.doOnNext(result::onNext)
-				.doOnError(result::onError)
-				.doOnComplete(result::onCompleted)
-				.publish(s -> this.sink.asFlux());
+	public T getValue() {
+		return this.value;
 	}
 }

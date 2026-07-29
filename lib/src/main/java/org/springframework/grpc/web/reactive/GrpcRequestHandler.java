@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.springframework.grpc.webflux;
+package org.springframework.grpc.web.reactive;
 
 import org.reactivestreams.Publisher;
 import org.springframework.web.reactive.function.server.ServerRequest;

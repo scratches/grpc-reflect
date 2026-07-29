@@ -1,4 +1,4 @@
-package org.springframework.grpc.webflux;
+package org.springframework.grpc.web.reactive;
 /*
  * Copyright 2024-2024 the original author or authors.
  *
