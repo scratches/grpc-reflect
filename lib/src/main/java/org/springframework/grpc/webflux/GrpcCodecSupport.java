@@ -31,7 +31,7 @@ import org.springframework.util.MimeType;
  * @author Dave Syer
  * @since 1.0.0
  */
-public abstract class GrpcCodecSupport {
+public class GrpcCodecSupport {
 
 	static final String GRPC_STATUS_HEADER = "grpc-status";
 
