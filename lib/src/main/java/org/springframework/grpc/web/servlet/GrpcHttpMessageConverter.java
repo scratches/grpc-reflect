@@ -64,7 +64,7 @@ public class GrpcHttpMessageConverter extends AbstractHttpMessageConverter<Messa
 	public static final Charset DEFAULT_CHARSET = StandardCharsets.UTF_8;
 
 	/**
-	 * The media-type for protobuf {@code application/x-protobuf}.
+	 * The media-type for protobuf {@code application/grpc}.
 	 */
 	public static final MediaType GRPC = new MediaType("application", "grpc", DEFAULT_CHARSET);
 
@@ -83,7 +83,7 @@ public class GrpcHttpMessageConverter extends AbstractHttpMessageConverter<Messa
 	final ExtensionRegistry extensionRegistry;
 
 	/**
-	 * Construct a new {@code ProtobufHttpMessageConverter}.
+	 * Construct a new {@code GrpcHttpMessageConverter}.
 	 */
 	public GrpcHttpMessageConverter() {
 		this(null);
