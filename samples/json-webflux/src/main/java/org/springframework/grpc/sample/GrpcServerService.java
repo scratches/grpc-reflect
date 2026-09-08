@@ -134,7 +134,7 @@ public class GrpcServerService extends SimpleGrpc.SimpleImplBase {
 		return observer.getValue(req, result);
 	}
 
-	@PostMapping(path = "Simple/ParallelHello", produces = "application/x-ndjson", consumes = "application/json")
+	@PostMapping(path = "Simple/ParallelHello", produces = "application/x-ndjson", consumes = "application/x-ndjson")
 	public Flux<HelloReply> parallelJson(@RequestBody Flux<HelloRequest> req) {
 		BidiValueObserver<HelloRequest, HelloReply> observer = new BidiValueObserver<>();
 		StreamObserver<HelloRequest> result = parallelHello(observer);
