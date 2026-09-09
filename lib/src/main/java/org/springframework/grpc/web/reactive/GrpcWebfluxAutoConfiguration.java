@@ -18,7 +18,9 @@ package org.springframework.grpc.web.reactive;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
+import org.springframework.http.codec.EncoderHttpMessageWriter;
 import org.springframework.http.codec.ServerCodecConfigurer;
+import org.springframework.http.codec.protobuf.ProtobufJsonEncoder;
 import org.springframework.web.reactive.config.WebFluxConfigurer;
 
 /**
@@ -39,7 +41,7 @@ public class GrpcWebfluxAutoConfiguration implements WebFluxConfigurer {
 	public void configureHttpMessageCodecs(ServerCodecConfigurer configurer) {
 		configurer.customCodecs().register(new GrpcJsonDecoder());
 		configurer.customCodecs().register(new GrpcDecoder());
-		configurer.customCodecs().register(new GrpcJsonEncoder());
+		configurer.customCodecs().register(new EncoderHttpMessageWriter<>(new ProtobufJsonEncoder()));
 		configurer.customCodecs().register(new GrpcHttpMessageWriter());
 	}
 
