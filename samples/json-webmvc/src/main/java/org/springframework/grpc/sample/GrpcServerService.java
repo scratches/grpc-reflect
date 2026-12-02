@@ -91,7 +91,7 @@ public class GrpcServerService extends SimpleGrpc.SimpleImplBase {
 		return observer.getValue();
 	}
 
-	@PostMapping(path = "Simple/StreamHello", produces = "application/jsonl+x-ndjson")
+	@PostMapping(path = "Simple/StreamHello", produces = "application/x-ndjson", consumes = "application/json")
 	public Flux<HelloReply> stream(@RequestBody HelloRequest req) {
 		MultiValueObserver<HelloReply> observer = new MultiValueObserver<>();
 		streamHello(req, observer);

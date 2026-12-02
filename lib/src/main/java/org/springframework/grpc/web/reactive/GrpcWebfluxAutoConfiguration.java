@@ -39,6 +39,7 @@ public class GrpcWebfluxAutoConfiguration implements WebFluxConfigurer {
 
 	@Override
 	public void configureHttpMessageCodecs(ServerCodecConfigurer configurer) {
+		// TODO: ProtobufJsonDecoder should work?
 		configurer.customCodecs().register(new GrpcJsonDecoder());
 		configurer.customCodecs().register(new GrpcDecoder());
 		configurer.customCodecs().register(new EncoderHttpMessageWriter<>(new ProtobufJsonEncoder()));

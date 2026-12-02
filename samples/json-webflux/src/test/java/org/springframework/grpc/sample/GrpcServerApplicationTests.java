@@ -13,13 +13,10 @@ import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.webclient.test.autoconfigure.AutoConfigureWebClient;
 import org.springframework.http.MediaType;
-import org.springframework.http.codec.json.JacksonJsonDecoder;
 import org.springframework.test.annotation.DirtiesContext;
-import org.springframework.util.MimeType;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import reactor.core.publisher.Flux;
-import tools.jackson.databind.json.JsonMapper;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = { "spring.grpc.server.enabled=false" })
 @DirtiesContext
@@ -34,18 +31,7 @@ public class GrpcServerApplicationTests {
 
 	@BeforeEach
 	void setUp(@Autowired WebClient.Builder builder, @LocalServerPort int port) {
-		this.rest = builder.codecs(config -> {
-			// Extra codecs are not needed, but they should be because the server should be
-			// publishing NDJSON
-			MimeType[] mimeTypes = new MimeType[] {
-					MediaType.APPLICATION_JSON,
-					new MediaType("application", "*+json"),
-					MediaType.APPLICATION_NDJSON,
-					MediaType.valueOf("application/*+x-ndjson")
-			};
-			JacksonJsonDecoder decoder = new JacksonJsonDecoder(JsonMapper.builder(), mimeTypes);
-			config.defaultCodecs().jacksonJsonDecoder(decoder);
-		}).baseUrl("http://localhost:" + port).build();
+		this.rest = builder.baseUrl("http://localhost:" + port).build();
 	}
 
 	@Test
