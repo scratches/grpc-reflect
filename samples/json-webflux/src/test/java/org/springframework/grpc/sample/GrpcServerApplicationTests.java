@@ -4,9 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.time.Duration;
 import java.util.Iterator;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
+import org.awaitility.Awaitility;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,13 +25,14 @@ import org.springframework.http.MediaType;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import io.grpc.stub.StreamObserver;
 import reactor.core.publisher.Flux;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = { "spring.grpc.server.enabled=false",
 		"spring.grpc.client.channel.default.target=0.0.0.0:${local.server.port}" })
 @DirtiesContext
 @AutoConfigureWebClient
-@ImportGrpcClients(SimpleGrpc.SimpleBlockingStub.class)
+@ImportGrpcClients({ SimpleGrpc.SimpleBlockingStub.class, SimpleGrpc.SimpleStub.class })
 public class GrpcServerApplicationTests {
 
 	public static void main(String[] args) {
@@ -42,6 +45,9 @@ public class GrpcServerApplicationTests {
 
 	@Autowired
 	private SimpleGrpc.SimpleBlockingStub stub;
+
+	@Autowired
+	private SimpleGrpc.SimpleStub asyncStub;
 
 	@BeforeEach
 	void setUp(@Autowired WebClient.Builder builder, @LocalServerPort int port) {
@@ -108,6 +114,31 @@ public class GrpcServerApplicationTests {
 				// Use blockLast() to see the arrival of the entire stream
 				.blockFirst();
 		assertEquals("Hello ==> Alien(0)", response.getMessage());
+	}
+
+	@Test
+	void parallelStreamsGrpc() {
+		HelloRequest.Builder request = HelloRequest.newBuilder();
+		request.setName("Alien");
+		AtomicBoolean done = new AtomicBoolean();
+		StreamObserver<HelloRequest> requests = asyncStub.parallelHello(new StreamObserver<HelloReply>() {
+			@Override
+			public void onNext(HelloReply value) {
+				assertEquals("Hello ==> Alien", value.getMessage());
+			}
+
+			@Override
+			public void onCompleted() {
+				done.set(true);
+			}
+
+			@Override
+			public void onError(Throwable t) {
+			}
+		});
+		requests.onNext(request.build());
+		requests.onCompleted();
+		Awaitility.await().until(() -> done.get());
 	}
 
 	static class Foo {
