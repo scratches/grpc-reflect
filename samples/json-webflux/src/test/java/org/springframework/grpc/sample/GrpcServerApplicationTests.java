@@ -3,7 +3,10 @@ package org.springframework.grpc.sample;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.time.Duration;
+import java.util.Iterator;
 
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,22 +15,33 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.webclient.test.autoconfigure.AutoConfigureWebClient;
+import org.springframework.grpc.client.ImportGrpcClients;
+import org.springframework.grpc.sample.proto.HelloReply;
+import org.springframework.grpc.sample.proto.HelloRequest;
+import org.springframework.grpc.sample.proto.SimpleGrpc;
 import org.springframework.http.MediaType;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import reactor.core.publisher.Flux;
 
-@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = { "spring.grpc.server.enabled=false" })
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = { "spring.grpc.server.enabled=false",
+		"spring.grpc.client.channel.default.target=0.0.0.0:${local.server.port}" })
 @DirtiesContext
 @AutoConfigureWebClient
+@ImportGrpcClients(SimpleGrpc.SimpleBlockingStub.class)
 public class GrpcServerApplicationTests {
 
 	public static void main(String[] args) {
 		new SpringApplicationBuilder(GrpcServerApplication.class).run();
 	}
 
+	private static Log log = LogFactory.getLog(GrpcServerApplicationTests.class);
+
 	private WebClient rest;
+
+	@Autowired
+	private SimpleGrpc.SimpleBlockingStub stub;
 
 	@BeforeEach
 	void setUp(@Autowired WebClient.Builder builder, @LocalServerPort int port) {
@@ -52,6 +66,12 @@ public class GrpcServerApplicationTests {
 	}
 
 	@Test
+	void serverRespondsGrpc() {
+		HelloReply response = stub.sayHello(HelloRequest.newBuilder().setName("Alien").build());
+		assertEquals("Hello ==> Alien", response.getMessage());
+	}
+
+	@Test
 	void serverStreams() {
 		Bar response = rest
 				.post()
@@ -62,6 +82,15 @@ public class GrpcServerApplicationTests {
 				.bodyToFlux(Bar.class)
 				.blockFirst();
 		assertEquals("Hello(0) ==> Alien", response.getMessage());
+	}
+
+	@Test
+	void streamRespondsGrpc() {
+		Iterator<HelloReply> response = stub.streamHello(HelloRequest.newBuilder().setName("Alien(3)").build());
+		assertEquals("Hello(0) ==> Alien", response.next().getMessage());
+		while (response.hasNext()) {
+			log.info(response.next().getMessage());
+		}
 	}
 
 	@Test

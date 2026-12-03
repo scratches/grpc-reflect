@@ -55,9 +55,16 @@ public class GrpcServerService extends SimpleGrpc.SimpleImplBase {
 	@Override
 	public void streamHello(HelloRequest req, StreamObserver<HelloReply> responseObserver) {
 		log.info("Hello " + req.getName());
+		int total = 10;
+		String name = req.getName();
+		if (name.endsWith(")")) {
+			total = Integer.parseInt(name.substring(name.lastIndexOf('(') + 1, name.lastIndexOf(')')));
+			name = name.substring(0, name.lastIndexOf('(')).trim();
+		}
+		final String value = name;
 		Flux.interval(Duration.ofSeconds(1))
-				.take(10)
-				.map(count -> HelloReply.newBuilder().setMessage("Hello(" + count + ") ==> " + req.getName()).build())
+				.take(total)
+				.map(count -> HelloReply.newBuilder().setMessage("Hello(" + count + ") ==> " + value).build())
 				.subscribe(responseObserver::onNext, responseObserver::onError, responseObserver::onCompleted);
 	}
 
