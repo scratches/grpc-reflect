@@ -26,8 +26,10 @@ import org.springframework.web.reactive.config.WebFluxConfigurer;
 /**
  * Auto-configuration for gRPC integration with Spring WebFlux.
  * <p>
- * This configuration class implements {@link WebFluxConfigurer} to automatically
- * configure the necessary components for gRPC support in Spring WebFlux applications,
+ * This configuration class implements {@link WebFluxConfigurer} to
+ * automatically
+ * configure the necessary components for gRPC support in Spring WebFlux
+ * applications,
  * including codecs, handlers, and other integration components.
  *
  * @author Dave Syer
@@ -39,10 +41,11 @@ public class GrpcWebfluxAutoConfiguration implements WebFluxConfigurer {
 
 	@Override
 	public void configureHttpMessageCodecs(ServerCodecConfigurer configurer) {
-		// TODO: ProtobufJsonDecoder should work?
+		// Maybe ProtobufJsonDecoder should work, but it explicitly does not allow
+		// bi-directionsl streaming.
 		configurer.customCodecs().register(new GrpcJsonDecoder());
 		configurer.customCodecs().register(new GrpcDecoder());
-		configurer.customCodecs().register(new EncoderHttpMessageWriter<>(new ProtobufJsonEncoder()));
+		configurer.customCodecs().register(new ProtobufJsonEncoder());
 		configurer.customCodecs().register(new GrpcHttpMessageWriter());
 	}
 
